@@ -179,4 +179,52 @@ export const SIMS = [
     solution: ['cat /etc/ssh/sshd_config', 'ss -tlnp', "sed -i 's/^PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config", "sed -i 's/^PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config", 'ufw default deny incoming', 'ufw allow 22/tcp', 'ufw allow 443/tcp', 'ufw enable', 'systemctl disable --now telnet', 'systemctl enable --now fail2ban', 'chmod 600 /home/tech/.ssh/authorized_keys', 'usermod -L svc_legacy'] }],
   why: ['The starting output shows the gaps: root can sign in with a password, telnetd listens on 23, and the key file is world-readable at 0644.', 'Enabling ufw without a rule for 22 would cut your own SSH session. The shell refuses the command and tells you to add the rule allowing 22 first.', 'fail2ban blocks addresses that fail SSH sign-ins repeatedly, and telnet sends passwords in clear text, so it is stopped and disabled.', 'Mode 0600 on authorized_keys stops other local accounts from adding their own keys, and locking svc_legacy closes a sign-in path nobody owns.']
 },
+{
+  id: 'perimeter-mail', d: 4, obj: '4.1', min: 7, title: 'Open the right holes and close the wrong ones',
+  brief: '<p>You write the firewall rules for the Ridgeline Credit Union perimeter and set the mail-authentication records for ridgelinecu.example. Complete the rule table, then choose the record that matches each job.</p>',
+  evidence: [{ tab: 'Who sends mail', html: table(['Sender', 'Detail'], [
+    ['Corporate mail server', 'Sends from 203.0.113.9'],
+    ['Marketing campaigns', 'Sent only through Mailchimp, include:mailchimp.com'],
+    ['Anyone else', 'Must fail the check']]) }],
+  tasks: [
+    { type: 'grid', id: 'g', title: 'Perimeter rule table', head: ['Rule the firewall needs', 'Action', 'Source', 'Destination', 'Port'], rows: [
+      ['Customers reach the public loan calculator site', cell('a1', ['Allow', 'Deny'], 'Allow'), cell('s1', ['Any', 'All internal users', 'Admin subnet', 'Web server', 'Jump host', 'DNS server'], 'Any'), cell('d1', ['Any', 'All internal users', 'Admin subnet', 'Web server', 'Jump host', 'DNS server'], 'Web server'), cell('p1', ['Any', 'TCP 22', 'TCP 23', 'TCP 443', 'TCP 3389', 'UDP 53'], 'TCP 443')],
+      ['Admins reach the jump host for SSH from admin workstations only', cell('a2', ['Allow', 'Deny'], 'Allow'), cell('s2', ['Any', 'All internal users', 'Admin subnet', 'Web server', 'Jump host', 'DNS server'], 'Admin subnet'), cell('d2', ['Any', 'All internal users', 'Admin subnet', 'Web server', 'Jump host', 'DNS server'], 'Jump host'), cell('p2', ['Any', 'TCP 22', 'TCP 23', 'TCP 443', 'TCP 3389', 'UDP 53'], 'TCP 22')],
+      ['Block the cleartext remote terminal protocol', cell('a3', ['Allow', 'Deny'], 'Deny'), cell('s3', ['Any', 'All internal users', 'Admin subnet', 'Web server', 'Jump host', 'DNS server'], 'Any'), cell('d3', ['Any', 'All internal users', 'Admin subnet', 'Web server', 'Jump host', 'DNS server'], 'Any'), cell('p3', ['Any', 'TCP 22', 'TCP 23', 'TCP 443', 'TCP 3389', 'UDP 53'], 'TCP 23')],
+      ['Block Remote Desktop from the internet', cell('a4', ['Allow', 'Deny'], 'Deny'), cell('s4', ['Any', 'All internal users', 'Admin subnet', 'Web server', 'Jump host', 'DNS server'], 'Any'), cell('d4', ['Any', 'All internal users', 'Admin subnet', 'Web server', 'Jump host', 'DNS server'], 'Any'), cell('p4', ['Any', 'TCP 22', 'TCP 23', 'TCP 443', 'TCP 3389', 'UDP 53'], 'TCP 3389')],
+      ['Staff workstations resolve names through the internal resolver', cell('a5', ['Allow', 'Deny'], 'Allow'), cell('s5', ['Any', 'All internal users', 'Admin subnet', 'Web server', 'Jump host', 'DNS server'], 'All internal users'), cell('d5', ['Any', 'All internal users', 'Admin subnet', 'Web server', 'Jump host', 'DNS server'], 'DNS server'), cell('p5', ['Any', 'TCP 22', 'TCP 23', 'TCP 443', 'TCP 3389', 'UDP 53'], 'UDP 53')]] },
+    { type: 'form', id: 'f', title: 'Mail authentication for ridgelinecu.example', fields: [
+      sel('spf', 'Which SPF record lets the corporate server and the campaign tool send and fails everyone else', ['v=spf1 ip4:203.0.113.9 include:mailchimp.com include:socialposter.com +all', 'v=spf1 ip4:203.0.113.9 +all', 'v=spf1 ip4:203.0.113.9 include:mailchimp.com -all', 'v=spf1 include:mailchimp.com'], 'v=spf1 ip4:203.0.113.9 include:mailchimp.com -all'),
+      sel('dkim', 'Which record signs outbound messages so a receiving server can verify with the published public key that the message was not changed', ['DKIM selector signature on outbound messages', 'SPF hard-fail on inbound messages', 'MX record with priority 10', 'TLS certificate on the web server'], 'DKIM selector signature on outbound messages'),
+      sel('dmarc', 'What DMARC policy tells receivers to bounce messages that fail both checks and send you the attempts', ['p=none with reports to postmaster', 'p=quarantine with reports to the marketing tool', 'p=reject with reports to dmarc-report@ridgelinecu.example', 'p=pass with no reports'], 'p=reject with reports to dmarc-report@ridgelinecu.example'),
+      sel('bimi', 'Which record makes the verified company logo appear beside authenticated messages', ['BIMI logo record backed by a verified certificate', 'DMARC rua record', 'SPF redirect record', 'PTR record on the mail server'], 'BIMI logo record backed by a verified certificate')] }],
+  why: ['The evidence names exactly two senders, so the SPF lists both and ends in -all. A third include or a +all turns the check off and lets impersonators through.', 'DKIM signs outbound messages with a selector key, and receivers verify the signature against the published public key.', 'p=reject bounces both-check failures, and the reporting address gives you the attempt log. p=none only watches.', 'BIMI displays the brand logo beside messages that pass authentication, and it needs DMARC in an enforcement policy plus a verified logo certificate.', 'Telnet and RDP are the two rules the perimeter must never allow from anywhere. Telnet carries credentials in clear text, and internet-facing RDP is a leading ransomware door.']
+},
+{
+  id: 'incident-identity', d: 4, obj: '4.5, 4.7', min: 8, title: 'A ransomware night and four identity fixes',
+  brief: '<p>At 02:14 the SIEM at Ridgeline Credit Union alerts on mass file renames on the file server FS02. Put the response steps in order. Then choose the identity control that answers each of the four problems in the after-action queue.</p>',
+  evidence: [{ tab: 'IR policy definitions', html: table(['Term', 'The policy says'], [
+    ['Scope', 'Confirm which hosts and data the indicators touch before acting on them'],
+    ['Containment', 'Short-term measures that stop the spread, taken before eradication'],
+    ['Eradication', 'Remove the attackers persistence so the intrusion does not return after recovery'],
+    ['Negotiation', 'Runs through outside counsel so communications stay privileged'],
+    ['Notification', 'The insurer contract and state rules carry notification duties'],
+    ['Recovery', 'Restore from the immutable vault copy, never from a server the attackers reached'],
+    ['Post-incident report', 'Goes to leadership within ten business days of closing']]) }],
+  tasks: [
+    { type: 'order', id: 'o', title: 'The response, first step to last', items: [
+      'Confirm the scope from the indicators and the affected hosts',
+      'Contain the affected hosts with short-term measures',
+      'Engage outside counsel and the ransomware negotiator',
+      'Notify the insurer, and the regulator where the rules require it',
+      'Eradicate the attackers persistence from the environment',
+      'Restore the systems from the immutable vault backup',
+      'Deliver the post-incident report to leadership'] },
+    { type: 'grid', id: 'g', title: 'After-action identity queue', head: ['Problem', 'Control'], rows: [
+      ['Remote staff face password fatigue and reuse one password on personal sites', cell('i1', ['Passkeys', 'gMSA', 'Access review', 'Emergency access account', 'Compromised credential monitoring'], 'Passkeys')],
+      ['Three service applications share one static password written into a runbook', cell('i2', ['Passkeys', 'gMSA', 'Access review', 'Emergency access account', 'Compromised credential monitoring'], 'gMSA')],
+      ['A staff member who changed teams three times still holds access from all three jobs', cell('i3', ['Passkeys', 'gMSA', 'Access review', 'Emergency access account', 'Compromised credential monitoring'], 'Access review')],
+      ['Two admins are locked out before an emergency change and need a logged break-glass path', cell('i4', ['Passkeys', 'gMSA', 'Access review', 'Emergency access account', 'Compromised credential monitoring'], 'Emergency access account')]] }],
+  why: ['Scoping comes before action, because you cannot contain what you have not confirmed. Containment stops the spread, and eradication removes the persistence so the intrusion does not return.', 'Negotiation runs through outside counsel so the communications stay privileged, and the insurer contract plus the state rules carry the notification duties.', 'The immutable vault copy is the only restore point the ransomware cannot alter, which is why recovery comes after eradication and not before.', 'Passkeys remove the password that fatigue wears down. A gMSA rotates the shared service password automatically, an access review catches the grants that role changes leave behind, and a break-glass account opens under logging and approval.']
+},
 ];
