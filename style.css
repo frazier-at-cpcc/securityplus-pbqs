@@ -1,0 +1,99 @@
+@font-face{font-family:"Libre Franklin";font-weight:400;font-display:swap;src:url(fonts/libre-franklin-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-weight:500;font-display:swap;src:url(fonts/libre-franklin-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-weight:700;font-display:swap;src:url(fonts/libre-franklin-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-weight:900;font-display:swap;src:url(fonts/libre-franklin-latin-900-normal.woff2) format("woff2")}
+/* Palette: the yellow static-sensitive label and the blue antistatic mat on a repair bench. */
+:root{color-scheme:light;--label:#FFD21F;--ink:#000;--mat:#1D4E79;--mat-pale:#DCE7F1;--bench:#F1F4F7;--rule:#9AA7B4;--text:#22303C;--ok:#1F6B42;--no:#9B2226;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);font:400 1rem/1.55 "Libre Franklin",Arial,sans-serif}
+main{outline:0}
+h1,h2,h3{color:var(--ink);line-height:1.15;margin:0;text-wrap:balance}
+a{color:var(--mat)}
+:focus-visible{outline:3px solid var(--mat);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+code{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+button{font:500 1rem/1.2 "Libre Franklin",Arial,sans-serif;cursor:pointer;border:2px solid var(--mat);background:#fff;color:var(--mat);padding:10px 18px;border-radius:4px;min-height:44px}
+button.main{background:var(--mat);color:#fff}
+button:hover{background:var(--mat-pale)}button.main:hover{background:#143A5B}
+
+/* index */
+.hero{background:var(--label);color:var(--ink);border-bottom:6px solid var(--ink)}
+.hero .wrap{padding-top:52px;padding-bottom:44px}
+.hero h1{font-weight:900;font-size:clamp(2.4rem,6.4vw,4.75rem);letter-spacing:-.025em;line-height:1;max-width:15ch}
+.hero p{max-width:62ch;margin:20px 0 0;font-size:1.125rem}
+.dom{display:grid;grid-template-columns:250px 1fr;gap:12px 40px;padding:40px 0 0}
+.dom h2{font-size:1.375rem;font-weight:700}
+.dom>div p{margin:6px 0 0}
+.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.list a{display:grid;grid-template-columns:1fr 180px 70px 120px;gap:16px;align-items:baseline;padding:13px 8px;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--text)}
+.list a:hover{background:var(--mat-pale)}
+.list b{font-weight:500;color:var(--mat);font-size:1.0625rem;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.list .done{color:var(--ok);font-weight:700}
+footer{margin:48px 0 40px;max-width:75ch;font-size:.9375rem}
+footer button{margin-top:4px}
+
+/* simulation */
+.bar{background:var(--label);color:var(--ink);border-bottom:4px solid var(--ink)}
+.bar .wrap{display:flex;gap:8px 24px;align-items:center;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.bar a{color:var(--ink);font-weight:500;padding:8px 0}
+.bar .sp{margin-left:auto}
+.sim{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:40px;padding-top:32px;padding-bottom:64px;align-items:start}
+.ticket{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;padding:2px 6px 2px 2px}
+.ticket h1{font-size:1.75rem;font-weight:900;letter-spacing:-.01em}
+.ticket ol,.ticket ul{padding-left:1.25em}.ticket li{margin:6px 0}
+.meta{margin:12px 0 0;font-size:.9375rem}
+.win{border:2px solid var(--mat);border-radius:6px;margin:0 0 28px;overflow:hidden;background:#fff}
+.win>h2{background:var(--mat);color:#fff;font-size:1rem;font-weight:500;padding:10px 16px}
+.body{padding:16px;overflow-x:auto}
+.note{margin:0 0 12px}
+.evid{border-color:var(--rule);background:var(--bench)}.evid>h2{background:#DDE3E9;color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.tabs button{padding:8px 12px;border-color:var(--rule);color:var(--text)}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--rule);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:var(--mat-pale);color:var(--ink);font-weight:700}
+tbody th{background:#fff;color:var(--text);font-weight:400;min-width:120px}
+pre{font:400 .9rem/1.5 var(--mono);margin:0;padding:12px;background:#fff;border:1px solid var(--rule);overflow-x:auto}
+blockquote{margin:0;padding:12px 16px;background:#fff;border:1px solid var(--rule)}
+select,input[type=text]{font:400 1rem/1.3 "Libre Franklin",Arial,sans-serif;color:var(--ink);background:#fff;border:1.5px solid #64717D;border-radius:4px;padding:9px 10px;width:100%;min-width:130px;min-height:44px}
+.field{display:grid;grid-template-columns:minmax(180px,42%) 1fr;gap:4px 20px;align-items:center;padding:10px 0;border-bottom:1px solid #D5DCE3}
+.field:last-child{border:0}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px}
+.tog input{appearance:none;width:50px;height:28px;margin:0;border-radius:14px;border:2px solid #64717D;background:#fff;position:relative;cursor:pointer;flex:none}
+.tog input::before{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#64717D;left:4px;top:4px;transition:left .15s}
+.tog input:checked{background:var(--mat);border-color:var(--mat)}.tog input:checked::before{left:26px;background:#fff}
+.mark{display:block;font-size:.875rem;font-weight:700;margin-top:4px}
+.mark.y{color:var(--ok)}.mark.n{color:var(--no)}
+.field .mark{grid-column:2;margin:0}
+.order{list-style:none;margin:0;padding:0}
+.order li{display:flex;align-items:center;gap:12px;border:1.5px solid var(--rule);border-radius:4px;padding:6px 8px 6px 14px;margin:0 0 6px;background:#fff;cursor:grab}
+.order li.over{border-color:var(--mat);background:var(--mat-pale)}
+.order .num{font-weight:700;color:var(--ink);width:1.6em;flex:none}
+.order .tx{flex:1}
+.order button{padding:0;width:44px;flex:none;font-size:1.1rem}
+.order button:disabled{opacity:.3;cursor:default}
+.spot{display:grid;gap:4px}
+.spot button{text-align:left;font-weight:400;color:var(--text);border:1.5px solid transparent;padding:9px 12px;overflow-wrap:anywhere;line-height:1.45}
+.spot button:hover{border-color:var(--rule)}
+.spot button[aria-pressed=true]{background:#FFF1B0;border-color:var(--ink);color:var(--ink)}
+.term{background:#10151B;color:#E8EDF2;font:400 .9rem/1.5 var(--mono);height:340px;overflow:auto;padding:14px;cursor:text}
+.term pre{all:unset;display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.term form{display:flex;gap:1ch;flex-wrap:wrap}
+.term input{all:unset;flex:1;min-width:16ch;font:inherit;color:#fff;caret-color:var(--label)}
+.term:focus-within{outline:3px solid var(--label);outline-offset:-3px}
+.goals{list-style:none;margin:14px 0 0;padding:0}.goals li{padding:6px 0 6px 30px;position:relative}
+.goals li::before{content:"";position:absolute;left:0;top:9px;width:18px;height:18px;border:2px solid #64717D;border-radius:3px}
+.goals li.y::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#fff;font:700 13px/14px Arial;text-align:center;width:14px;height:14px;padding:2px;box-sizing:content-box}
+.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.score{font-weight:700;color:var(--ink);font-size:1.125rem;margin:20px 0 0}
+.why{margin-top:24px;border-top:4px solid var(--label);padding-top:18px}
+.why h2{font-size:1.375rem}.why li{margin:8px 0;max-width:72ch}
+@media(max-width:860px){.sim,.dom{grid-template-columns:minmax(0,1fr);gap:20px}.ticket{position:static;max-height:none}.list a{grid-template-columns:1fr auto;gap:4px 16px}.list a b{grid-column:1/-1}.list a span:nth-of-type(3){grid-column:1/-1}}
+@media(max-width:560px){.bar .wrap{gap:4px 14px;font-size:.9375rem}.wrap{padding-left:16px;padding-right:16px}.field{grid-template-columns:1fr}.field .mark{grid-column:1}.body{padding:12px}
+  .grid thead{display:none}.grid table,.grid tbody,.grid tr,.grid td,.grid th{display:block;border:0;padding:4px 0;min-width:0}.grid table{background:none}.grid tr{border-bottom:1px solid var(--rule);padding:10px 0}.grid tbody th{font-weight:500}.grid td::before{content:attr(data-h);display:block;font-size:.875rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.act,.bar{display:none}}

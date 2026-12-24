@@ -1,0 +1,30 @@
+// Run: node test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { SIMS, DOMAINS } from './sims.js';
+import { grade, initial, solved, fieldsOf } from './grade.js';
+
+assert.deepEqual(Object.keys(DOMAINS), ['1','2','3','4','5']);
+
+// Residue scan: no A+ strings in shipped files (shells.js joins this list when Task 5 creates it).
+for (const f of ['index.html', 'app.js', 'sims.js']) {
+  const t = readFileSync(f, 'utf8');
+  assert(!/\bA\+\b|220-1202|Core 2|northgate/i.test(t), f + ': A+ residue');
+}
+
+const pos = {};
+for (const s of SIMS) {
+  const full = Object.values(grade(s, solved(s))), start = Object.values(grade(s, initial(s)));
+  assert(full.every(Boolean), s.id + ': solution must score 100%');
+  assert(start.length === 0 || start.filter(Boolean).length / start.length <= 0.6, `${s.id}: starts ${start.filter(Boolean).length}/${start.length} solved`);
+  const ids = s.tasks.flatMap(t => [t.id, ...fieldsOf(t).map(f => f.id)]);
+  assert.equal(new Set(ids).size, ids.length, s.id + ': duplicate id');
+  for (const f of s.tasks.flatMap(fieldsOf)) if (f.kind === 'select') {
+    assert(f.options.includes(f.answer) && (!f.start || f.options.includes(f.start)), `${s.id}.${f.id}: answer or start is not an option`);
+    if (s.tasks.some(t => t.type === 'form' && t.fields.includes(f))) { const k = f.options.indexOf(f.answer) + 1 + '/' + f.options.length; pos[k] = (pos[k] || 0) + 1; }
+  }
+  // Writing register: no dashes, contractions, or semicolons in student-facing prose.
+  const prose = [s.title, s.brief, ...s.why, ...s.tasks.flatMap(t => [t.title, t.note || '', ...(t.items || []), ...(t.goals || []).map(g => g.label), ...(t.parts || []).map(p => p.t), ...fieldsOf(t).flatMap(f => [f.label || '', ...(f.options || [])]), ...(t.rows || []).flat().filter(c => typeof c === 'string')]), ...(s.evidence || []).map(e => e.html)].join('\n');
+  assert(!/[—–;]|\w'(t|s|re|ll|ve)\b|\b(simply|just|easily|obviously)\b/i.test(prose), s.id + ': register: ' + prose.match(/.{20}([—–;]|\w'(t|s|re|ll|ve)\b|\b(simply|just|easily|obviously)\b).{0,10}/i)?.[0]);
+}
+console.log('ok', SIMS.length, 'simulations');
