@@ -1,6 +1,6 @@
 # Security+ PBQ Simulations
 
-Ten interactive performance-based question simulations for CompTIA Security+ V8 (SY0-801).
+Forty interactive performance-based question simulations for CompTIA Security+ V8 (SY0-801).
 
 **Live site:** https://frazier-at-cpcc.github.io/securityplus-pbqs/
 
@@ -9,7 +9,9 @@ The site runs in the browser. It has no build step, no dependencies, and no sign
 | File | Contents |
 | --- | --- |
 | `sims.js` | The scenarios, evidence, answers, and explanations |
-| `shells.js` | The command-line emulator for the hardening simulation |
+| `shells.js` | The simulated computers for the command-line tasks |
+| `bash.js` | The simulated Linux shell |
+| `kit.js` | Builders for form fields, tables, and diagrams |
 | `grade.js` | Scoring |
 | `app.js` | Interface |
 | `test.mjs` | Checks for content and scoring |

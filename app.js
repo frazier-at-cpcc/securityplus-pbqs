@@ -1,4 +1,4 @@
-import { SIMS, DOMAINS } from './sims.js';
+import { SIMS, DOMAINS, WEIGHTS } from './sims.js';
 import { grade, initial, solved, spotKey } from './grade.js';
 
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
@@ -18,9 +18,9 @@ function home() {
   document.title = 'Security+ PBQ Simulations';
   const n = SIMS.filter(s => status(s) === 'Complete').length;
   main.innerHTML = `<header class="hero"><div class="wrap"><h1>Security+ PBQ simulations</h1>
-    <p>Ten practice simulations cover the five domains of CompTIA Security+ (SY0-801). Each one gives you a security ticket and the tools to resolve it. You have unlimited attempts, and every simulation includes a solution with an explanation.</p>
+    <p>Forty practice simulations cover the five domains of CompTIA Security+ (SY0-801). Each one gives you a security ticket and the tools to resolve it. You have unlimited attempts, and every simulation includes a solution with an explanation.</p>
     <p><strong>${n} of ${SIMS.length} complete</strong></p></div></header>
-    <div class="wrap">${Object.entries(DOMAINS).map(([d, name]) => `<section class="dom"><div><h2>${name}</h2><p>${{ 1: 16, 2: 24, 3: 19, 4: 27, 5: 14 }[d]}% of the exam</p></div>
+    <div class="wrap">${Object.entries(DOMAINS).map(([d, name]) => `<section class="dom"><div><h2>${name}</h2><p>${WEIGHTS[d]}% of the exam</p></div>
       <ul class="list">${SIMS.filter(s => s.d == d).map(s => `<li><a href="#/${s.id}"><b>${s.title}</b><span>Objective ${s.obj}</span><span>${s.min} min</span><span class="${status(s) === 'Complete' ? 'done' : ''}">${status(s)}</span></a></li>`).join('')}</ul></section>`).join('')}
     <footer><p>Progress is saved in this browser only. No account is required, and no data leaves your computer.</p>
     <p>These original practice items follow the published exam objectives. They are not actual exam questions. CompTIA and Security+ are trademarks of CompTIA, Inc., which did not review or endorse this site.</p>
@@ -32,7 +32,8 @@ function control(f, name) {
   const v = st[f.id], at = `data-f="${f.id}" ${name ? `aria-label="${esc(name)}"` : `id="f-${f.id}"`}`;
   if (f.kind === 'toggle') return `<span class="tog"><input type="checkbox" role="switch" ${at} ${v ? 'checked' : ''}><span>${v ? 'On' : 'Off'}</span></span>`;
   if (f.kind === 'text') return `<input type="text" ${at} value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
-  return `<select ${at}>${v ? '' : '<option value="">Select</option>'}${f.options.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  // A closed select cannot wrap, so the visible text is a copy that can.
+  return `<span class="pick"><select ${at}>${v ? '' : '<option value="">Select</option>'}${f.options.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select><span aria-hidden="true">${esc(v || 'Select')}</span></span>`;
 }
 const goals = t => t.goals.map(g => { const y = g.test(st[t.id]); return `<li class="${y ? 'y' : ''}">${g.label}<span class="sr">${y ? ' (done)' : ' (not done)'}</span></li>`; }).join('');
 const VIEW = {
@@ -110,6 +111,7 @@ main.addEventListener('input', e => {
   const box = e.target.type === 'checkbox';
   st[f] = box ? e.target.checked : e.target.value;
   if (box) e.target.nextElementSibling.textContent = st[f] ? 'On' : 'Off';
+  if (e.target.tagName === 'SELECT') e.target.nextElementSibling.textContent = st[f] || 'Select';
   edited();
 });
 const past = []; let at = 0;
