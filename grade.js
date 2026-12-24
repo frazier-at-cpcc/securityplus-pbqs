@@ -1,5 +1,7 @@
 // Pure scoring logic, shared by the page and test.mjs.
 export const fieldsOf = t => t.type === 'form' ? t.fields : t.type === 'grid' ? t.rows.flat().filter(c => c.id) : [];
+// The graded key a spot part earns, or null for plain lines, which are shown but never scored or marked.
+export const spotKey = (t, i) => t.parts[i].plain ? null : `${t.id}:${i}`;
 const norm = s => String(s ?? '').trim().toLowerCase();
 
 // Deterministic shuffle, so an ordering task never opens in its solved order.

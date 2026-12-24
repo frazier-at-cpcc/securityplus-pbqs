@@ -37,7 +37,7 @@ export const hardenShell = {
       rows.push('LISTEN  0       511    0.0.0.0          443   nginx');
       return rows.join('\n');
     }
-    const sed = c.match(/^sed -i ['"]s\/\^([A-Za-z]+)\.\*\/\1 ([A-Za-z]+)\/['"] \/etc\/ssh\/sshd_config$/i);
+    const sed = c.match(/^sed -i ['"]?s\/\^([A-Za-z]+)\.\*\/\1 ([A-Za-z]+)\/['"]? \/etc\/ssh\/sshd_config$/i);
     if (sed) {
       const key = Object.keys(s.sshd).find(k => k.toLowerCase() === sed[1].toLowerCase());
       if (!key) return `sed: no key ${sed[1]} in sshd_config`;

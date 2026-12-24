@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SIMS, DOMAINS } from './sims.js';
-import { grade, initial, solved, fieldsOf } from './grade.js';
+import { grade, initial, solved, fieldsOf, spotKey } from './grade.js';
 
 assert.deepEqual(Object.keys(DOMAINS), ['1','2','3','4','5']);
 
@@ -54,5 +54,13 @@ hardenShell.run('usermod -l svc_legacy', hs); // wrong case flag: -l changes the
 assert(!hs.disabled.has('svc_legacy'));
 hardenShell.run('usermod -L svc_legacy', hs); assert(hs.disabled.has('svc_legacy'));
 assert.equal(applyMode(0o600, 'g+r'), 0o640);
+// Review fix 1: plain spot lines must not receive a mark (rendered via mark(spotKey(t, i)))
+const qt = SIMS.find(s => s.id === 'quishing-deepfake').tasks.find(t => t.type === 'spot');
+assert.equal(spotKey(qt, 1), null, 'plain part must not get a graded key');
+assert.equal(spotKey(qt, 0), 's:0', 'bad part gets the graded key');
+// Review fix 2: the unquoted sed form that help advertises must parse
+let hs2 = hardenShell.init();
+hardenShell.run('sed -i s/^PasswordAuthentication.*/PasswordAuthentication no/ /etc/ssh/sshd_config', hs2);
+assert.equal(hs2.sshd.PasswordAuthentication, 'no', 'the sed form help advertises must change state');
 
 console.log('ok', SIMS.length, 'simulations');
