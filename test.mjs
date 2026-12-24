@@ -6,8 +6,8 @@ import { grade, initial, solved, fieldsOf } from './grade.js';
 
 assert.deepEqual(Object.keys(DOMAINS), ['1','2','3','4','5']);
 
-// Residue scan: no A+ strings in shipped files (shells.js joins this list when Task 5 creates it).
-for (const f of ['index.html', 'app.js', 'sims.js']) {
+// Residue scan: no A+ strings in shipped files.
+for (const f of ['index.html', 'app.js', 'sims.js', 'shells.js']) {
   const t = readFileSync(f, 'utf8');
   assert(!/\bA\+\b|220-1202|Core 2|northgate/i.test(t), f + ': A+ residue');
 }
@@ -30,4 +30,21 @@ for (const s of SIMS) {
   const prose = [s.title, s.brief, ...s.why, ...s.tasks.flatMap(t => [t.title, t.note || '', ...(t.items || []), ...(t.goals || []).map(g => g.label), ...(t.parts || []).map(p => p.t), ...fieldsOf(t).flatMap(f => [f.label || '', ...(f.options || [])]), ...(t.rows || []).flat().filter(c => typeof c === 'string')]), ...(s.evidence || []).map(e => e.html)].join('\n');
   assert(!/[—–;]|\w'(t|s|re|ll|ve)\b|\b(simply|just|easily|obviously)\b/i.test(prose), s.id + ': register: ' + prose.match(/.{20}([—–;]|\w'(t|s|re|ll|ve)\b|\b(simply|just|easily|obviously)\b).{0,10}/i)?.[0]);
 }
+import { applyMode, hardenShell } from './shells.js';
+let hs = hardenShell.init();
+assert.match(hardenShell.run('SUDO ufw   enable', hs), /allowing 22/); // tolerant parse, lockout warning
+assert.equal(hs.ufw.enabled, false);
+hardenShell.run('ufw default deny incoming', hs);
+hardenShell.run('ufw allow 22/tcp', hs);
+hardenShell.run('ufw allow 443/tcp', hs);
+hardenShell.run('ufw enable', hs); assert.equal(hs.ufw.enabled, true);
+hardenShell.run(`sed -i 's/^PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config`, hs);
+assert.equal(hs.sshd.PermitRootLogin, 'no');
+hardenShell.run('systemctl enable --now fail2ban', hs); assert.equal(hs.f2b.enabled, true);
+hardenShell.run('chmod 600 /home/tech/.ssh/authorized_keys', hs); assert.equal(hs.files['/home/tech/.ssh/authorized_keys'], 0o600);
+hardenShell.run('usermod -l svc_legacy', hs); // wrong case flag: -l changes the name, must NOT disable
+assert(!hs.disabled.has('svc_legacy'));
+hardenShell.run('usermod -L svc_legacy', hs); assert(hs.disabled.has('svc_legacy'));
+assert.equal(applyMode(0o600, 'g+r'), 0o640);
+
 console.log('ok', SIMS.length, 'simulations');

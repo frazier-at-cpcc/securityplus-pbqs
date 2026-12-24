@@ -1,3 +1,5 @@
+import { hardenShell } from './shells.js';
+
 export const DOMAINS = { 1: 'General Security Concepts', 2: 'Threats, Vulnerabilities, and Attacks', 3: 'Security Architecture', 4: 'Security Operations', 5: 'Security Program Management and Oversight' };
 
 const sel = (id, label, options, answer, start) => ({ id, label, kind: 'select', options, answer, start });
@@ -154,5 +156,27 @@ export const SIMS = [
       sel('defense', 'The backup server fell to ransomware, yet the member data recovered intact. Which property of the vault copy made that possible', ['The object lock made the vault copy immutable', 'The vault copy sat on the same storage as the backup server', 'The vault copy used the same keys as the live data', 'The vault copy was the full backup from this Sunday'], 'The object lock made the vault copy immutable'),
       sel('audit', 'An audit finding says nobody verifies that backups work. Which change closes the finding', ['Restore a vault copy into the test network every quarter and check the contents', 'Double the count of nightly incrementals', 'Move the backup server to a larger virtual machine', 'Add a second copy of the backup server on the same network'], 'Restore a vault copy into the test network every quarter and check the contents')] }],
   why: ['The owner sets classification and approves access. The steward handles day-to-day quality and tagging. The operator runs the movement jobs, and the vendor processing records under contract is the subprocessor.', 'The recovery time objective says how fast service must return. The recovery point objective says how much data may be lost. They measure different things.', 'Object lock makes the vault copy immutable for 90 days, so the ransomware that reached the backup server could not alter the vault copy.', 'A backup nobody restores is not proven. The quarterly restore into the test network proves the set and closes the finding.']
+},
+/* ================= 4. Security Operations ================= */
+{
+  id: 'harden-server', d: 4, obj: '4.1', min: 8, title: 'Harden the edge server app02',
+  brief: '<p>app02 is a small Ubuntu edge server at Ridgeline Credit Union, and it is due for hardening. The standard on the Evidence tab is what the server must look like when you finish. You are signed in as tech, which has sudo rights.</p><p>Use the terminal to close every gap. Type help to list the commands.</p>',
+  evidence: [{ tab: 'Hardening standard', html: table(['Setting', 'Required value'], [
+    ['sshd PermitRootLogin', 'no'],
+    ['sshd PasswordAuthentication', 'no'],
+    ['ufw default incoming policy', 'deny'],
+    ['ufw allowed ports', '22/tcp and 443/tcp'],
+    ['fail2ban', 'enabled and running'],
+    ['/home/tech/.ssh/authorized_keys', '0600'],
+    ['svc_legacy service account', 'locked'],
+    ['telnet service', 'stopped and disabled']]) }],
+  tasks: [{ type: 'term', id: 't', title: 'Terminal on app02', shell: hardenShell, note: 'Add sudo where a command needs root. The standard is on the Evidence tab. Check your work with cat, ss, ufw status verbose, and ls -l.',
+    goals: [
+      { label: 'sshd matches the standard: root login off and password authentication off', test: s => s.sshd.PermitRootLogin === 'no' && s.sshd.PasswordAuthentication === 'no' },
+      { label: 'Firewall matches the standard: default deny incoming, enabled, and 22 and 443 allowed', test: s => s.ufw.defaultIncoming === 'deny' && s.ufw.enabled && s.ufw.allowed.has('22') && s.ufw.allowed.has('443') },
+      { label: 'fail2ban runs and telnet is stopped', test: s => s.f2b.enabled && s.closed.has('telnet') },
+      { label: 'authorized_keys is 0600 and svc_legacy is locked', test: s => s.files['/home/tech/.ssh/authorized_keys'] === 0o600 && s.disabled.has('svc_legacy') }],
+    solution: ['cat /etc/ssh/sshd_config', 'ss -tlnp', "sed -i 's/^PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config", "sed -i 's/^PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config", 'ufw default deny incoming', 'ufw allow 22/tcp', 'ufw allow 443/tcp', 'ufw enable', 'systemctl disable --now telnet', 'systemctl enable --now fail2ban', 'chmod 600 /home/tech/.ssh/authorized_keys', 'usermod -L svc_legacy'] }],
+  why: ['The starting output shows the gaps: root can sign in with a password, telnetd listens on 23, and the key file is world-readable at 0644.', 'Enabling ufw without a rule for 22 would cut your own SSH session. The shell refuses the command and tells you to add the rule allowing 22 first.', 'fail2ban blocks addresses that fail SSH sign-ins repeatedly, and telnet sends passwords in clear text, so it is stopped and disabled.', 'Mode 0600 on authorized_keys stops other local accounts from adding their own keys, and locking svc_legacy closes a sign-in path nobody owns.']
 },
 ];
