@@ -106,4 +106,53 @@ export const SIMS = [
       sel('ind', 'The finance workstation also shows powershell.exe pulling a file with nothing written to disk, and event log entries are missing from last night. Which pair names those indicators', ['Fileless malware and log manipulation', 'Ransomware and DNS hijack', 'Worm and spam', 'Rootkit and credential stuffing'], 'Fileless malware and log manipulation')] }],
   why: ['The sender domain is not the county domain, the deadline pressure and the QR payment link push the click, and the sign-in page harvests work credentials.', 'Quishing is phishing delivered through a QR code. The victim scans and lands on the fake payment page.', 'A synthetic voice over the phone is deepfake vishing, and imitating an executive to obtain money is whaling. Both names apply to the voicemail, and the wire pressure is the pretext.', 'Replying or calling confirms the mailbox is live, and forwarding to a personal account spreads the lure. The report button gets the sample to the security team.', 'Fileless malware runs in memory through a signed tool such as powershell.exe, and deleting event log entries is log manipulation to hide the intrusion.']
 },
+/* ================= 3. Security Architecture ================= */
+{
+  id: 'zerotrust-sse', d: 3, obj: '3.1, 3.2', min: 6, title: 'Match each statement to a principle or component',
+  brief: '<p>Ridgeline Credit Union is adopting Zero Trust and moving web security to a Security Service Edge. Six statements came from the design workshop. Match each statement to one of the three Zero Trust principles or one of the three SSE components. Each name is used once.</p>',
+  evidence: [{ tab: 'Reference', html: table(['Name', 'Definition'], [
+    ['Verify explicitly', 'Authenticate and authorize every request, never trust a location by itself'],
+    ['Use least privilege', 'Grant the minimum access the task needs, for the shortest time'],
+    ['Assume breach', 'Plan for the foothold attackers will get, and limit what one host can reach'],
+    ['Secure web gateway', 'Inspects outbound web traffic from any device, any location'],
+    ['CASB', 'Applies policy to sanctioned and shadow software as a service'],
+    ['Zero trust network access', 'Grants a session to one application instead of access to the network']]) }],
+  tasks: [
+    { type: 'grid', id: 'g', title: 'Design workshop', head: ['Statement', 'Match'], rows: [
+      ['All outbound web traffic is inspected no matter where the laptop sits', cell('z1', ['Verify explicitly', 'Use least privilege', 'Assume breach', 'Secure web gateway', 'CASB', 'Zero trust network access'], 'Secure web gateway')],
+      ['A contractor gets one sign-in session to the claims application and no route to anything else', cell('z2', ['Verify explicitly', 'Use least privilege', 'Assume breach', 'Secure web gateway', 'CASB', 'Zero trust network access'], 'Zero trust network access')],
+      ['The team discovers three unsanctioned file-sharing services and puts policy on them', cell('z3', ['Verify explicitly', 'Use least privilege', 'Assume breach', 'Secure web gateway', 'CASB', 'Zero trust network access'], 'CASB')],
+      ['A flat internal subnet lets one phished laptop reach every server', cell('z4', ['Verify explicitly', 'Use least privilege', 'Assume breach', 'Secure web gateway', 'CASB', 'Zero trust network access'], 'Assume breach')],
+      ['A service account still reads every share after three role changes', cell('z5', ['Verify explicitly', 'Use least privilege', 'Assume breach', 'Secure web gateway', 'CASB', 'Zero trust network access'], 'Use least privilege')],
+      ['A sign-in from a never-used device asks for a second factor', cell('z6', ['Verify explicitly', 'Use least privilege', 'Assume breach', 'Secure web gateway', 'CASB', 'Zero trust network access'], 'Verify explicitly')]] }],
+  why: ['Every request gets checked under verify explicitly, and a first-time device is the classic trigger for a second factor.', 'Least privilege grants what the job needs and revokes what a role change leaves behind.', 'Assume breach means building for the foothold you will get. Segmentation is what keeps one laptop from reaching every server.', 'The secure web gateway inspects outbound web traffic from any location. A CASB governs sanctioned and shadow SaaS. Zero trust network access authorizes one application session with no network access.']
+},
+{
+  id: 'data-resilience', d: 3, obj: '3.3, 3.4', min: 7, title: 'Data roles and the bad night at the backup server',
+  brief: '<p>Ransomware encrypted the live servers and the backup server at Ridgeline Credit Union, yet the member data came back intact. Answer the questions about the roles, the recovery objectives, and the evidence in the schedule.</p>',
+  evidence: [
+    { tab: 'Backup schedule', html: table(['When', 'What runs'], [
+      ['Nightly 01:00', 'Incremental since the last full'],
+      ['Sunday 02:00', 'Full backup to disk'],
+      ['First of the month', 'Vault copy written with object lock for 90 days'],
+      ['Quarterly', 'One vault copy restored into the test network and checked']]) },
+    { tab: 'Data roles', html: table(['Item', 'Ridgeline fact'], [
+      ['Member database classification', 'Set by the VP of Operations'],
+      ['Tagging and data quality', 'Handled by the reporting analyst for the VP'],
+      ['Nightly warehouse copy', 'Run by the batch job team'],
+      ['Analytics vendor', 'Processes member records under a contract']]) }],
+  tasks: [
+    { type: 'grid', id: 'g', title: 'Roles and objectives', head: ['Statement', 'Match'], rows: [
+      ['Sets the classification level for the member database and approves access to it', cell('d1', ['Data owner', 'Data steward', 'Data operator', 'Subprocessor'], 'Data owner')],
+      ['Handles the day-to-day tagging and quality of the member database for the person who sets access', cell('d2', ['Data owner', 'Data steward', 'Data operator', 'Subprocessor'], 'Data steward')],
+      ['Runs the nightly job that copies the member database to the reporting warehouse', cell('d3', ['Data owner', 'Data steward', 'Data operator', 'Subprocessor'], 'Data operator')],
+      ['The analytics vendor that processes member records under contract', cell('d4', ['Data owner', 'Data steward', 'Data operator', 'Subprocessor'], 'Subprocessor')],
+      ['The claims system must be back in service within 4 hours of an outage', cell('t1', ['Recovery time objective', 'Recovery point objective', 'Restoration testing', 'Failover cluster'], 'Recovery time objective')],
+      ['At most 15 minutes of transactions may be lost when the claims system fails', cell('t2', ['Recovery time objective', 'Recovery point objective', 'Restoration testing', 'Failover cluster'], 'Recovery point objective')],
+      ['Every quarter one vault copy is restored into the test network and checked', cell('t3', ['Recovery time objective', 'Recovery point objective', 'Restoration testing', 'Failover cluster'], 'Restoration testing')]] },
+    { type: 'form', id: 'f', title: 'Recovery review', fields: [
+      sel('defense', 'The backup server fell to ransomware, yet the member data recovered intact. Which property of the vault copy made that possible', ['The object lock made the vault copy immutable', 'The vault copy sat on the same storage as the backup server', 'The vault copy used the same keys as the live data', 'The vault copy was the full backup from this Sunday'], 'The object lock made the vault copy immutable'),
+      sel('audit', 'An audit finding says nobody verifies that backups work. Which change closes the finding', ['Restore a vault copy into the test network every quarter and check the contents', 'Double the count of nightly incrementals', 'Move the backup server to a larger virtual machine', 'Add a second copy of the backup server on the same network'], 'Restore a vault copy into the test network every quarter and check the contents')] }],
+  why: ['The owner sets classification and approves access. The steward handles day-to-day quality and tagging. The operator runs the movement jobs, and the vendor processing records under contract is the subprocessor.', 'The recovery time objective says how fast service must return. The recovery point objective says how much data may be lost. They measure different things.', 'Object lock makes the vault copy immutable for 90 days, so the ransomware that reached the backup server could not alter the vault copy.', 'A backup nobody restores is not proven. The quarterly restore into the test network proves the set and closes the finding.']
+},
 ];
