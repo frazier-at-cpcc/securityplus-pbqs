@@ -19,6 +19,7 @@ for (const s of SIMS) {
   assert(full.every(Boolean), s.id + ': solution must score 100%');
   assert(start.length === 0 || start.filter(Boolean).length / start.length <= 0.6, `${s.id}: starts ${start.filter(Boolean).length}/${start.length} solved`);
   for (const t of s.tasks) if (t.type === 'order') assert(!st0[t.id].every((v, i) => v === i), `${s.id}.${t.id}: order task opens in solved position`);
+  for (const t of s.tasks) if (t.type === 'spot') assert.equal(Object.keys(grade(s, st0)).filter(k => k.startsWith(t.id + ':')).length, t.parts.filter(p => !p.plain).length, `${s.id}.${t.id}: spot task must score exactly the non-plain parts`);
   const ids = s.tasks.flatMap(t => [t.id, ...fieldsOf(t).map(f => f.id)]);
   assert.equal(new Set(ids).size, ids.length, s.id + ': duplicate id');
   for (const f of s.tasks.flatMap(fieldsOf)) if (f.kind === 'select') {
