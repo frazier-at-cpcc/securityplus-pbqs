@@ -14,9 +14,11 @@ for (const f of ['index.html', 'app.js', 'sims.js']) {
 
 const pos = {};
 for (const s of SIMS) {
-  const full = Object.values(grade(s, solved(s))), start = Object.values(grade(s, initial(s)));
+  const st0 = initial(s);
+  const full = Object.values(grade(s, solved(s))), start = Object.values(grade(s, st0));
   assert(full.every(Boolean), s.id + ': solution must score 100%');
   assert(start.length === 0 || start.filter(Boolean).length / start.length <= 0.6, `${s.id}: starts ${start.filter(Boolean).length}/${start.length} solved`);
+  for (const t of s.tasks) if (t.type === 'order') assert(!st0[t.id].every((v, i) => v === i), `${s.id}.${t.id}: order task opens in solved position`);
   const ids = s.tasks.flatMap(t => [t.id, ...fieldsOf(t).map(f => f.id)]);
   assert.equal(new Set(ids).size, ids.length, s.id + ': duplicate id');
   for (const f of s.tasks.flatMap(fieldsOf)) if (f.kind === 'select') {
