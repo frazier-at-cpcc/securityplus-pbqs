@@ -227,4 +227,27 @@ export const SIMS = [
       ['Two admins are locked out before an emergency change and need a logged break-glass path', cell('i4', ['Passkeys', 'gMSA', 'Access review', 'Emergency access account', 'Compromised credential monitoring'], 'Emergency access account')]] }],
   why: ['Scoping comes before action, because you cannot contain what you have not confirmed. Containment stops the spread, and eradication removes the persistence so the intrusion does not return.', 'Negotiation runs through outside counsel so the communications stay privileged, and the insurer contract plus the state rules carry the notification duties.', 'The immutable vault copy is the only restore point the ransomware cannot alter, which is why recovery comes after eradication and not before.', 'Passkeys remove the password that fatigue wears down. A gMSA rotates the shared service password automatically, an access review catches the grants that role changes leave behind, and a break-glass account opens under logging and approval.']
 },
+/* ================= 5. Security Program Management and Oversight ================= */
+{
+  id: 'risk-quant', d: 5, obj: '5.2', min: 8, title: 'Price the file-server risk',
+  brief: '<p>The risk register at Ridgeline Credit Union carries one open item: the claims-processing file server. Use the numbers on the Evidence tab to answer the three questions, then choose the response that fits each statement.</p>',
+  evidence: [{ tab: 'Risk register item CR-07', html: table(['Field', 'Value'], [
+    ['Asset', 'Claims-processing file server FS02'],
+    ['Asset value', '$250,000'],
+    ['Exposure factor', '40 percent'],
+    ['Annualized rate of occurrence', '0.4 times per year'],
+    ['Proposed control', 'Patch and hardening contract, $15,000 per year, removes the exposure'],
+    ['Insurance option', 'Premium of $20,000 per year covers this asset']]) }],
+  tasks: [
+    { type: 'form', id: 'f', title: 'Quantitative risk', fields: [
+      txt('sle', 'Single loss expectation in dollars. Enter whole dollars, no commas or currency symbol', '100000'),
+      txt('ale', 'Annual loss expectation in dollars. Enter whole dollars, no commas or currency symbol', '40000'),
+      txt('save', 'Dollars saved per year once the proposed control runs. Enter whole dollars, no commas or currency symbol', '25000')] },
+    { type: 'grid', id: 'g', title: 'Choose the response', head: ['Statement', 'Response'], rows: [
+      ['The claims server is missing a patch and attackers are exploiting it in the wild now', cell('m1', ['Mitigate', 'Accept', 'Transfer', 'Avoid'], 'Mitigate')],
+      ['The $20,000 premium moves the file-server loss to the insurer', cell('m2', ['Mitigate', 'Accept', 'Transfer', 'Avoid'], 'Transfer')],
+      ['A 1-in-50-year flood in a landlocked town costs more to control than the expected loss', cell('m3', ['Mitigate', 'Accept', 'Transfer', 'Avoid'], 'Accept')],
+      ['Retiring the legacy claims system removes the exposure entirely', cell('m4', ['Mitigate', 'Accept', 'Transfer', 'Avoid'], 'Avoid')]] }],
+  why: ['The single loss expectation is asset value times exposure factor: 250,000 times 0.40 is 100,000.', 'The annual loss expectation is the single loss expectation times the annualized rate of occurrence: 100,000 times 0.4 is 40,000.', 'The control removes the exposure for 15,000 a year, so the saving is the 40,000 expectation minus the 15,000 cost, which is 25,000. A control that cost more than the expectation would fail this test.', 'Mitigate reduces an active exposure, transfer moves the loss to the insurer, accept is defensible when control cost exceeds the expected loss, and retiring the system avoids the exposure altogether.']
+},
 ];
