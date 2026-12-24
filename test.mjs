@@ -1,7 +1,7 @@
 // Run: node test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SIMS, DOMAINS } from './sims.js';
+import { SIMS, DOMAINS, WEIGHTS } from './sims.js';
 import { grade, initial, solved, fieldsOf, spotKey } from './grade.js';
 
 assert.deepEqual(Object.keys(DOMAINS), ['1','2','3','4','5']);
@@ -27,12 +27,13 @@ for (const s of SIMS) {
     if (s.tasks.some(t => t.type === 'form' && t.fields.includes(f))) { const k = f.options.indexOf(f.answer) + 1 + '/' + f.options.length; pos[k] = (pos[k] || 0) + 1; }
   }
   // Writing register: no dashes, contractions, or semicolons in student-facing prose.
-  const prose = [s.title, s.brief, ...s.why, ...s.tasks.flatMap(t => [t.title, t.note || '', ...(t.items || []), ...(t.goals || []).map(g => g.label), ...(t.parts || []).map(p => p.t), ...fieldsOf(t).flatMap(f => [f.label || '', ...(f.options || [])]), ...(t.rows || []).flat().filter(c => typeof c === 'string')]), ...(s.evidence || []).map(e => e.html)].join('\n');
-  assert(!/[—–;]|\w'(t|s|re|ll|ve)\b|\b(simply|just|easily|obviously)\b/i.test(prose), s.id + ': register: ' + prose.match(/.{20}([—–;]|\w'(t|s|re|ll|ve)\b|\b(simply|just|easily|obviously)\b).{0,10}/i)?.[0]);
+  const prose = [s.title, s.brief, ...s.why, ...s.tasks.flatMap(t => [t.title, t.note || '', ...(t.items || []), ...(t.goals || []).map(g => g.label), ...(t.parts || []).map(p => p.t), ...fieldsOf(t).flatMap(f => [f.label || '', ...(f.options || [])]), ...(t.rows || []).flat().filter(c => typeof c === 'string')]), ...(s.evidence || []).map(e => e.html)].join('\n').replace(/<pre>[\s\S]*?<\/pre>|<code>.*?<\/code>|&\w+;/g, '');
+  assert(!/[—–;]|\w'(t|s|re|ll|ve)\b|\b(simply|just(?!-in-time)|easily|obviously)\b/i.test(prose), s.id + ': register: ' + prose.match(/.{20}([—–;]|\w'(t|s|re|ll|ve)\b|\b(simply|just(?!-in-time)|easily|obviously)\b).{0,10}/i)?.[0]);
 }
-assert.equal(SIMS.length, 10);
-assert.equal(new Set(SIMS.map(s => s.id)).size, 10);
+assert.equal(SIMS.length, 40);
+assert.equal(new Set(SIMS.map(s => s.id)).size, 40);
 for (const d of ['1','2','3','4','5']) assert(SIMS.some(s => String(s.d) === d), 'domain ' + d + ' uncovered');
+for (const d in WEIGHTS) assert(Math.abs(SIMS.filter(s => s.d === +d).length - WEIGHTS[d] * SIMS.length / 100) < 1, 'domain ' + d + ': count does not follow the exam weight');
 const risk = SIMS.find(s => s.id === 'risk-quant');
 const numeric = risk.tasks.flatMap(t => fieldsOf(t)).filter(f => f.kind === 'text');
 assert.equal(numeric.length, 3, 'risk-quant must have exactly three numeric fields');
